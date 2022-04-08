@@ -142,3 +142,120 @@ Limited resource supply. Use the **[lumber](#command-lumber)** command on your u
 ### Day night cycle
 
 At the end of **10 ticks** all bots enter the night cycle of the game. This is where
+
+---
+## Game Tick Payload
+
+All players will receive the state of the world, all game objects and all player objects at the start of each tick. The payload of each game tick will contain the following information:
+
+```jsonc
+{
+    "world": {                            // world state
+        "size": 40,
+        "currentTick": 2442,
+        "populationTiers": [
+            {
+                "level": 0,
+                "name": "Tier 0",
+                "maxPopulation": 10,
+                "populationChangeRange": [-0.03, 0.03]
+            },
+            {
+                "level": 1,
+                "name": "Tier 1",
+                "maxPopulation": 100,
+                "tierResourceConstraints": {
+                    "food": 20,
+                    "wood": 100,
+                    "stone": 35
+                },
+                "populationChangeRange": [-0.03, 0.03]
+            }
+        ],
+        "map": {
+            "scoutTowers": [
+                {
+                    "id": "a1af363b-3de5-47fb-8bd6-260f917a12b9",
+                    "gameObjectType": 2,  // Game object type: scout tower
+                    "position": {
+                        "x": 22,
+                        "y": 21
+                    },
+                    "nodes": [] //TODO: should this still be here???
+                }
+                //...
+            ],
+            "nodes": [
+                {
+                    "id": "d04dbdfd-09c6-4f36-83ac-9a6f56ece5a4",
+                    "gameObjectType": 3,  // resources node
+                    "position": {
+                        "x": 26,
+                        "y": 39
+                    },
+                    "type": 2,            // resource type: food 
+                    "amount": 5000,
+                    "maxUnits": 1000,
+                    "currentUnits": 0,
+                    "reward": 6,
+                    "workTime": 1,
+                    "regenerationRate": {
+                        "ticks": 3,
+                        "amount": 6
+                    }
+                },
+                {
+                    "id": "000320f6-36e8-4954-9210-43adc4672d99",
+                    "gameObjectType": 3,
+                    "position": {
+                        "x": 23,
+                        "y": 35
+                    },
+                    "type": 1,      // resource type: wood 
+                    "amount": 4973,
+                    "maxUnits": 1000,
+                    "currentUnits": 0,
+                    "reward": 9,
+                    "workTime": 3,
+                    "regenerationRate": null
+                }
+                //...
+            ] 
+        }
+    },
+    "bots": [     // player state
+        {
+            "id": "dfdcda53-d615-432c-b3f7-12ea74a1a72c",
+            "currentTierLevel": 0,
+            "tick": 2442,
+            "map": {
+                "scoutTowers": [
+                    "1e253509-e3a7-4550-850e-dcfaebea96eb"
+                ],
+                "nodes": [
+                    "d04dbdfd-09c6-4f36-83ac-9a6f56ece5a4",
+                    "000320f6-36e8-4954-9210-43adc4672d99"
+                ]
+            },
+            "population": 2,
+            "baseLocation": {
+                "x": 30,
+                "y": 30
+            },
+            "travellingUnits": 1,
+            "lumberingUnits": 0,
+            "miningUnits": 0,
+            "farmingUnits": 0,
+            "scoutingUnits": 0,
+            "availableUnits": 1,
+            "seed": 13123,
+            "wood": 815,
+            "food": 0,
+            "stone": 0
+        }
+        //..
+    ], 
+    "botId": "dfdcda53-d615-432c-b3f7-12ea74a1a72c"
+}
+```
+---
