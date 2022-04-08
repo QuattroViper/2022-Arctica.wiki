@@ -22,7 +22,7 @@ At the start of the game you will only have access to your base information and 
 
 Once you visit a scout tower, you will have access to the resource nodes surrounding the scout tower.
 
-![starting state](images\fig1.svg)
+![starting state](https://user-images.githubusercontent.com/12684572/162421578-6fdfb4f2-0534-4f1e-9634-d21c9f6d9ec0.svg)
 
 ***
 
@@ -56,7 +56,7 @@ By scouting a specific tower, the bot retrieves the information from the scout t
 
 The image below illustrates the regions and their scout towers, for a map with 4 regions:
 
-![scout tower regions](images\scout-tower-regions.svg)
+![scout-tower-regions](https://user-images.githubusercontent.com/12684572/162421670-d8dd5615-bed9-4654-baa9-d39f22acd8da.svg)
 
 Each scout tower is generated and placed randomly within their respective region.
 
