@@ -125,3 +125,20 @@ After using the **[scout](#command-scout)** command to increase visibility there
 - Farm
 - Mine
 - Forest
+
+#### Farm
+
+Infinite resource supply. Use the **[farm](#command-farm)** command on your units to **collect food** at this node.
+
+
+#### Mine
+
+Limited resource supply. Use the **[mine](#command-mine)** command on your units to **mine stone** at this node.
+
+#### Forest
+
+Limited resource supply. Use the **[lumber](#command-lumber)** command on your units to **chop wood** at this node
+
+### Day night cycle
+
+At the end of **10 ticks** all bots enter the night cycle of the game. This is where
