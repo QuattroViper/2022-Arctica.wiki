@@ -1,5 +1,5 @@
 
-## Contents
+## Index
 - [The Game](#the-game)
     - [The Map](#the-map)
         - [Visibility](#visibility)
@@ -43,3 +43,14 @@ The map contains the following objects:
     * wood 🪵
     * crops 🌾🌾
     * stone 🪨
+
+---
+### Visibility
+
+You will have limited visibility depending of the amount of scout towers you have visited.
+
+At the start of the game you will only have access to your base information and all the scout towers in the map, as shown in the image below.
+
+Once you visit a scout tower, you will have access to the resource nodes surrounding the scout tower.
+
+![starting state](images\fig1.svg)
