@@ -44,8 +44,6 @@ The map contains the following objects:
     * crops 🌾🌾
     * stone 🪨
 
-***
-
 ### Visibility
 
 You will have limited visibility depending of the amount of scout towers you have visited.
