@@ -259,3 +259,353 @@ All players will receive the state of the world, all game objects and all player
 }
 ```
 ---
+### World
+
+The `world` list contains the basic world information and a list of all **scout towers** on the map. The list contains of a guid for scout tower and the scout tower data.
+
+The order of the data will not change, and is as follows:
+* `size` - The size of the map, square grid
+* `currentTick` - tick where the payload has been processed and returned
+* `populationTiers` - List of tiers and their resource contraints and how the population changes will be calculated
+* `map` - all the information on the map
+  * `scoutTowers` - list of scout towers that exist on the map
+    * `id` - id of the scout tower
+    * `gameObjectType` - the type of game object. Stored as an enum, in the case of the scout tower it will always be `2 - SCOUT_TOWER`
+    * `position` - ( x , y ) position on the map
+* `botId` - id of the bot
+
+---
+### Nodes
+
+The `nodes` list contains the list of nodes that the base has access to. This list will be filled **after** a scouting action has been completed on a scout tower on the map. Then the nodes in that region will be visible. The list contains of a guid for nodes and the node data.
+
+The order of the data will not change, and is as follows:
+* `id` - id of the node
+* `gameObjectType` - the type of game object the resource is. Stored as an enum. In this case it will always be `3 - RESOURCE_NODE`
+* `position` - ( x , y ) position on the map
+* `type` - resource type
+  * `WOOD   -   1`
+  * `FOOD   -   2`
+  * `STONE   -   3`
+* `amount` - the number of resources available for harvesting on that node
+* `maxUnits` the number of units allowed on that node at any givin point int time
+* `currentUnits` - the number of units on the node at the tick time that the payload was returned
+* `reward` - the amount of harvested resource that a single unit can carry back to base
+* `workTime` - the amount of tick time taken to perform the harvesting action
+* `regenerationRate` - determines the amount of tick time, and by how much, is taken for the resource to replenish it's stock
+//TODO does this only happen when the amount is zero or less than the original amount?
+_Note: this only applies to farming nodes. Forrest and mine nodes have the regenerationRate set to null_
+
+---
+### Bot
+
+The `bots` list contains all player bases on the map _will be reviled after scouting action_. The list contains of a guid for each object and the objects data.
+
+* `id` - id of the bot
+* `currentTierLevel` - population tier level
+* `tick` - current tick that the payload has been published on
+* `map` - contains information of the bots personal map
+  * `scoutTowers` - scout towers already scouted 
+  * `nodes` - nodes ids that the player has revealed by the scouting action
+* `population`- current total population
+* `baseLocation`- ( x, y ) location of the base
+* `travellingUnits` - amount of units currently ***travelling*** to their destination node
+* `lumberingUnits` - amount of units currently **logging wood**
+* `miningUnits` - amount of units currently **mining**
+* `farmingUnits` - amount of units currently **farming**
+* `scoutingUnits` - amount of units currently **scouting**
+* `availableUnits` - amount of units idle
+* `seed` - seed of the map
+* `wood` - amount of wood reserved
+* `food` - amount of food reserved
+* `stone` - amount of stone reserved
+
+---
+## The Commands
+
+Bases have a set amount of units that they can dictate actions to.
+
+In each game tick, a base can submit a list of commands for their units. This command list **cannot send more** units than the base has available.
+
+The commands are a list of actions that a unit can perform once they have reached the target node.
+
+_Note: ids are used to determine the target node not the x, y value_
+
+Each unit can perform the five commands.
+
+---
+### All Commands
+
+* SCOUT
+* FARM
+* MINE
+* LOG
+* START_CAMPFIRE
+---
+### Command Structure
+
+Commands can be sent to the engine as often as you like, but the engine does not wait for commands from the bots and processes the game state at a set rate.
+
+The Runner will only allow a maximum of one 'command' but many actions in a list per tick.
+
+Your commands will be lodged against your bot for processing during the next tick. These actions are processed under FIFO (First in, First out), meaning your earliest sent action is processed first. However, this list of actions should only ever be one command long.
+
+This means that your bot does not need to send a command each tick and can take as long as it wants to send each command. Feel free to run all the clever artificial intelligence you like! Just note that other bots might still be sending commands as there is no wait time.
+
+Example Payload in JSON with types:
+
+```jsonc
+{
+  "playerId" : "801fee9f-b05d-485e-afdf-84d3fc19bbfc",  // id of the bot - string/GUID/UUID
+  "actions" : [                                         // list of actions
+    {                                       
+      "type" : 1,                                       // action type -  int
+      "units" : 4,                                      // number of units - int
+      "id" : "06239e36-bd91-4932-ba23-b5eb753f3a22"     // id of the destination node -string/GUID/UUID
+    },
+    {
+      "type" : 3,                                       // action type -  int
+      "units" : 3,                                      // number of units - int
+      "id" : "f051f9a0-a5a3-418a-aaed-1d765279794b"     // id of the destination node -string/GUID/UUID
+    },
+    ...                                                 // and so on..
+  ]
+} 
+``` 
+---
+### Command: SCOUT
+
+```
+SCOUT: 1
+```
+
+This command will send the amount of units specified to a scout tower.
+
+Example Payload in JSON with types:
+```jsonc
+{
+    "type" : 1,                                   // SCOUT action type - int
+    "units" : 2,                                  // number of units to travel to node - int
+    "id" : "410d392c-ecf5-43b9-a228-299c0a8d224a" // destination node - string/UUID/GUID
+}
+```
+
+### Command: MINE
+
+```
+MINE: 2
+```
+
+This command will send the amount of specified units to mine
+
+Example Payload in JSON with types:
+```jsonc
+{
+    "type" : 2,                                   // MINE action type - int
+    "units" : 2,                                  // number of units to travel to node- int
+    "id" : "8b3f69b7-bcda-490e-8b6a-5a1231d5119f" // destination node - string/UUID/GUID
+}
+```
+---
+### Command: FARM
+
+```
+FARM: 3
+```
+
+This command will send the amount of specified units to farm, farms are an infinite resource and will not deplete.
+
+Example Payload in JSON with types:
+```jsonc
+{
+    "type" : 3,                                   // FARM action type - int
+    "units" : 2,                                  // number of units to travel to node- int
+    "id" : "13a19dfd-b05e-4d6d-883a-77d45cf31b75" // destination node - string/UUID/GUID
+}
+```
+---
+### Command: LUMBER
+
+```
+LUMBER: 4
+```
+
+This command will send the amount of specified units to log, forests are a renewable resource and have a regeneration rate
+
+Example Payload in JSON with types:
+```jsonc
+{
+    "type" : 4,                                   // LUMBER action type - int
+    "units" : 2,                                  // number of units to travel to node- int
+    "id" : "60b71170-bbe3-4cfa-8069-87202340fc9f    " // destination node - string/UUID/GUID
+}
+```
+
+### Command: START_CAMPFIRE
+
+```
+START_CAMPFIRE: 5
+```
+
+This command will send the amount of specified units to start a campfire at the village. Each unit in the action contributes a set amount of wood, so the wood usage scales with unit amount.
+The campfire will be at the village and so no node is associated. An empty guid is sent through to the
+
+Example Payload in JSON with types:
+```jsonc
+{
+    "type" : 5,                                   // LUMBER action type - int
+    "units" : 2,                                  // number of units to start a campfire at the base
+    "id" : "00000000-0000-0000-0000-000000000000" // destination node - string/UUID/GUID
+}
+```
+---
+## Inter tick calculations
+
+These calculations happen during the tick cycle 
+
+### Travel time
+
+For a unit To reach a node. Distance is taken into account.
+
+if the unit if not idle or performing an action on the node. It will be travelling to the node.
+
+Travel time is dependent on the distance from the base node to the target node. Once the distance is calculated it will be added to the units travel time. eg. if the travel time is calculated as 10 it will take 10 ticks for the unit to reach the node
+
+For more information view the [distance calculation](#distance-calculation) section.
+
+### Population tiers
+
+Each base has a tier level this. Determines the population growth rate of the base. This is calculated for every tick 
+
+eg
+```
+    {
+      "level": 0,
+      "name": "Tier 0",
+      "maxPopulation": 10,
+      "populationChangeRange": [-0.03, 0.03]
+    },
+```
+
+When population reaches the `maxPopulation` for their tier then the tier is increased
+
+---
+### Population Growth/Decline Rate
+
+The population will change depending on the amount of food harvested.
+This process happens every 10 ticks
+
+if the population has a surplus of food the the population will increase based on the current tier level
+
+eg:
+```
+total population = 5
+tier level = 0
+increase factor = 1
+new total population = 6
+```
+
+if the population has less food then the amount of people
+then the population will decrease. by a 10%
+
+eg:
+```
+total population = 100
+population decrease = 10
+remaining population = 90
+```
+
+
+---
+## Endgame
+
+The bot to reach the highest score will be determined the winner.
+Score is dependent on population size and amount of resources accumulated.
+
+---
+## Scoring
+
+A score will be kept for each player which will be visible once the match is over.
+
+*    Population: 25,
+*    Food: 1,
+*    Wood: 1,
+*    Stone: 2
+
+
+***Note** these values are representative only and are subject to change during balancing. Final values can be found in the appsettings.json of the game-engine folder.*
+
+---
+
+## The Math
+This section is to explain the general math used for the movement and placement calculations by the engine, as well as basic functions to calculate this. These formulas have been included as functions in each starter bot.
+
+The world uses the standard mathematical cartesian plane with the top left corner of the map being representative of the point (X=0, Y=0)
+
+---
+### Distance Calculation
+Distance is calculated using the standard Pythagorean theorem, as seen below:
+
+![cartesian plane](https://github.com/Jana-Wessels/images/blob/master/distance_calculation.png?raw=true)
+
+Direction does not matter in the distance calculation as we are only concerned with the distance between two objects regardless of where they are.
+Where delta y and delta x:
+```
+ΔX = X1 - X2
+ΔY = Y1 - Y2
+```
+It does not matter if the delta's are negative as that will be cancelled out in the formula through squaring them. The formula for the distance calculation is as follows:
+
+```
+distance = Math.Sqrt((deltaX ^ 2) + (deltaY ^ 2)) 
+// or
+distance = Math.Sqrt((y2 - y1)^2 + (x2 - x1)^2)
+```
+This formula can be used to calculate the distance between nodes in the world.
+
+---
+
+### Resource Distribution
+
+Each resource has a set `reward` field, this field effectively determines how many resources a single unit can carry back to base. When resource distribution is calculated the `NumberOfUnits` is multiplied by the `reward`.
+i.e
+```
+3 units, log lumber at node id: "123"
+
+resource node 123's reward amount is 4
+
+AmountExtracted = 3 * 4 = 12
+```
+
+The `reward` amount is generated randomly from a range at that start of the game.
+
+TODO: if the node does not currently have the resource amount available then..
+
+---
+
+### Rounding
+Due to the fact that the engine uses integers to represent the world rounding had to be applied to certain calculations that gave decimal results.
+
+The game engine uses C# which uses round-to-even or banker's rounding, which means any value that is at exactly at the midpoint ( x.5 ), will be rounded to the nearest even number.
+Take the following examples:
+
+- 23.5 will become 24
+- 24.5 will become 24
+- 24.6 will become 25
+- 25.5 will become 26
+
+A summary of those rounding decisions can be seen below:
+
+####Distance between objects:
+Uses standard Math.Round rounding.
+
+####resource distribution calculation:
+Uses standard Math.Round rounding
+
+Note when doing rounding calculations in your own bot check the rules of the specific language as some use different rounding strategies to C#.
+
+No language will have a advantage as only integer values are used in commands and the engine calculates all bot commands in the same way.
+This section is for reference to check that your bot calculations and decision points align with how the engine works.
+
+
+---
