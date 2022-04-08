@@ -3,9 +3,9 @@
 ## Pre-requisites
 
 - Docker
-    - [Docker](https://www.docker.com/products/docker-desktop)
+    - [Docker Link](https://www.docker.com/products/docker-desktop)
 - Docker Compose
-    - [Docker Compose](https://docs.docker.com/compose/install/)
+    - [Docker Compose Link](https://docs.docker.com/compose/install/)
 
 ## How to Use
 
